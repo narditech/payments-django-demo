@@ -10,9 +10,13 @@ payments API (FastAPI edge → gRPC ledger → DynamoDB), which stays the
 source of truth. The same idempotency design works behind any framework —
 the key is born in the browser and travels as an HTTP header.
 
-The design behind the API is documented in a six-part article series:
-[payments-grpc-lab on narditech.com](https://narditech.com/articles/payments-grpc-lab-1-money-moves-exactly-once/)
-(full index at [narditech.com/articles](https://narditech.com/articles/)).
+The design behind the API is documented in a **seven-part** article series:
+[payments-grpc-lab on narditech.com](https://narditech.com/articles/#payments-grpc-lab).
+Start with [Part 1: money moves exactly once](https://narditech.com/articles/payments-grpc-lab-1-money-moves-exactly-once/).
+[Part 7: a Django front-end](https://narditech.com/articles/payments-grpc-lab-7-django-front-end/)
+introduces this Django front-end.
+
+Built by [Nardi Tech](https://narditech.com).
 
 ## Screens
 
@@ -30,13 +34,33 @@ the browser, shows it on screen, and reuses it on retry/double-click —
 so the second send comes back `Idempotent-Replayed: true` and no money
 moves twice. “New payment intention” generates a fresh key.
 
-## Run it (Windows PowerShell)
+## Run it
 
-Prerequisite: the payments-grpc-lab stack is already up
-(`docker compose up` in that repo; API on `http://localhost:8080`).
+Prerequisite: the [payments-grpc-lab](https://github.com/narditech/payments-grpc-lab)
+stack is already up (`docker compose up` or `make up` in that repo; API on
+`http://localhost:8080`).
+
+Clone this repo next to `payments-grpc-lab` so the Tests screen can find
+the suite as a sibling folder:
+
+```bash
+git clone https://github.com/narditech/payments-grpc-lab.git
+git clone https://github.com/narditech/payments-django-demo.git
+cd payments-django-demo
+```
+
+### Linux / macOS
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py runserver 8000
+```
+
+### Windows PowerShell
 
 ```powershell
-cd C:\Users\nardi\Desktop\narditech\payments-django-demo
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -56,14 +80,35 @@ Then open three windows side by side:
 If the accounts do not exist yet, click **“Create demo accounts”** on the
 bank screen (alice 100.00, bob 0.00).
 
-To point at a different API address:
-`$env:PAYMENTS_API_URL = "http://localhost:8080"` before `runserver`.
+To point at a different API address, set `PAYMENTS_API_URL` before
+`runserver`:
+
+```bash
+# Linux / macOS
+export PAYMENTS_API_URL="http://localhost:8080"
+```
+
+```powershell
+# Windows PowerShell
+$env:PAYMENTS_API_URL = "http://localhost:8080"
+```
 
 The Tests screen looks for the payments-grpc-lab repo as a sibling folder
-(`..\payments-grpc-lab`) and, if found, offers a **Run the test suite**
+(`../payments-grpc-lab`) and, if found, offers a **Run the test suite**
 button that executes `pytest -v` there (using the repo's `.venv` python
 when present) and marks each scenario card PASSED/FAILED. Override the
-location with `$env:PAYMENTS_REPO_PATH = "C:\path\to\payments-grpc-lab"`.
+location with the `PAYMENTS_REPO_PATH` environment variable:
+
+```bash
+# Linux / macOS
+export PAYMENTS_REPO_PATH="../payments-grpc-lab"
+```
+
+```powershell
+# Windows PowerShell
+$env:PAYMENTS_REPO_PATH = "..\payments-grpc-lab"
+```
+
 If the repo is not found, the screen shows the terminal command instead
 (`make test`). Note: the suite needs the repo's own dependencies
 installed (`make setup` in the repo) — it does not need Docker.
