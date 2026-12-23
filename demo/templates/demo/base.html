@@ -1,0 +1,98 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}payments demo{% endblock %} · Django + HTMX</title>
+<script src="{% static 'demo/htmx.min.js' %}"></script>
+<style>
+  :root { --paper:#faf6ef; --ink:#1c1917; --copper:#b45309; --muted:#78716c;
+          --card:#fffdf8; --line:#e7ded0; --ok:#166534; --warn:#9a3412; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+         font-family: Georgia, 'Times New Roman', serif; }
+  header { border-bottom:2px solid var(--ink); padding:1rem 1.5rem;
+           display:flex; gap:1.5rem; align-items:baseline; flex-wrap:wrap; }
+  header .brand { font-size:1.3rem; font-weight:bold; }
+  header .brand span { color:var(--copper); }
+  nav a { color:var(--ink); text-decoration:none; margin-right:1rem;
+          border-bottom:2px solid transparent; padding-bottom:2px; }
+  nav a:hover { border-color:var(--copper); }
+  main { max-width:760px; margin:2rem auto; padding:0 1.5rem 3rem; }
+  h1 { font-size:2rem; margin:.2rem 0 .4rem; text-transform:capitalize; }
+  .sub { color:var(--muted); margin-top:0; }
+  .card { background:var(--card); border:1px solid var(--line);
+          border-radius:10px; padding:1.25rem 1.5rem; margin:1.25rem 0; }
+  .balance { font-size:2.6rem; font-weight:bold; }
+  .balance small { font-size:1rem; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:1.15rem; }
+  td, th { padding:.6rem .4rem; border-bottom:1px solid var(--line);
+           text-align:left; text-transform:capitalize; }
+  td.amount, th.amount { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.total td { border-top:2px solid var(--ink); border-bottom:none; font-weight:bold; }
+  label { display:block; margin:.9rem 0 .3rem; color:var(--muted); font-size:.95rem; }
+  input[type=text] { width:100%; padding:.6rem .7rem; font-size:1.1rem;
+    border:1px solid var(--line); border-radius:6px; background:#fff; font-family:inherit; }
+  .key { font-family: ui-monospace, Consolas, monospace; font-size:.95rem;
+         background:#f5efe3; border:1px dashed var(--copper);
+         border-radius:6px; padding:.6rem .7rem; word-break:break-all; }
+  .key b { color:var(--copper); }
+  button { font-family:inherit; font-size:1.05rem; cursor:pointer;
+           border-radius:6px; padding:.65rem 1.2rem; margin:.8rem .5rem 0 0; }
+  .primary { background:var(--copper); color:#fff; border:1px solid var(--copper); }
+  .ghost { background:transparent; color:var(--ink); border:1px solid var(--ink); }
+  .result { border-radius:8px; padding:1rem 1.2rem; margin-top:1rem; font-size:1.05rem; }
+  .result.committed { background:#f0fdf4; border:1px solid var(--ok); }
+  .result.replayed  { background:#fff7ed; border:1px solid var(--warn); }
+  .result.error     { background:#fef2f2; border:1px solid #b91c1c; }
+  .result code { font-family: ui-monospace, Consolas, monospace; font-size:.9rem; }
+  .badge { display:inline-block; padding:.1rem .55rem; border-radius:999px;
+           font-size:.85rem; font-weight:bold; color:#fff; }
+  .badge.ok { background:var(--ok); } .badge.warn { background:var(--warn); }
+  .note { color:var(--muted); font-size:.95rem; line-height:1.5; }
+  footer { color:var(--muted); text-align:center; padding:2rem 1rem; font-size:.9rem; }
+  .event { display:flex; gap:1rem; padding:.7rem .2rem;
+           border-bottom:1px solid var(--line); align-items:baseline; }
+  .event time { font-family:ui-monospace,Consolas,monospace; color:var(--muted);
+                font-size:.9rem; white-space:nowrap; }
+  .event .dot { width:.7rem; height:.7rem; border-radius:50%; flex:none;
+                position:relative; top:.05rem; }
+  .event.info .dot { background:var(--muted); }
+  .event.sent .dot { background:var(--copper); }
+  .event.ok .dot { background:var(--ok); }
+  .event.replay .dot { background:var(--warn); }
+  .event.error .dot { background:#b91c1c; }
+  .event .detail { color:var(--muted); font-size:.92rem;
+                   font-family:ui-monospace,Consolas,monospace;
+                   word-break:break-all; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  @media (max-width:640px) { .grid { grid-template-columns:1fr; } }
+  .tcard { background:var(--card); border:1px solid var(--line);
+           border-radius:10px; padding:1rem 1.2rem; }
+  .tcard h3 { margin:.1rem 0 .4rem; font-size:1.1rem; }
+  .tcard code { font-family:ui-monospace,Consolas,monospace; font-size:.82rem;
+                color:var(--copper); }
+  .tcard p { margin:.35rem 0; line-height:1.45; }
+  .tcard .expected { color:var(--muted); }
+  pre.raw { background:#1c1917; color:#faf6ef; border-radius:8px;
+            padding:1rem; overflow-x:auto; font-size:.82rem; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">payments<span>-grpc-lab</span></div>
+  <nav>
+    <a href="/">🏦 Bank</a>
+    <a href="/alice/">Alice</a>
+    <a href="/bob/">Bob</a>
+    <a href="/log/">Ops/Log</a>
+    <a href="/tests/">Tests</a>
+  </nav>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer>Django templates + HTMX in front · FastAPI edge · gRPC ledger · DynamoDB<br>
+Balances refresh every 2 seconds. Money moves exactly once.</footer>
+</body>
+</html>

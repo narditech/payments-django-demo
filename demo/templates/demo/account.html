@@ -1,0 +1,58 @@
+{% extends "demo/base.html" %}
+{% block title %}{{ account_id }}{% endblock %}
+{% block content %}
+<h1>{{ account_id }}</h1>
+<p class="sub">Live balance, refreshed every 2 seconds via HTMX polling.</p>
+
+<div class="card" hx-get="/partials/balance/{{ account_id }}/"
+     hx-trigger="every 2s" hx-swap="innerHTML">
+  {% include "demo/partials/balance.html" %}
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">Pay {{ counterparty }}</h2>
+  <form id="pay-form" hx-post="/pay/" hx-target="#result" hx-swap="innerHTML">
+    {% csrf_token %}
+    <input type="hidden" name="from_account" value="{{ account_id }}">
+    <input type="hidden" name="to_account" value="{{ counterparty }}">
+    <input type="hidden" name="idempotency_key" id="idempotency-key" value="">
+
+    <label for="amount">Amount (USD)</label>
+    <input type="text" id="amount" name="amount" value="12.34" inputmode="decimal">
+
+    <label>Idempotency-Key — generated once for this payment intention</label>
+    <div class="key"><b>Idempotency-Key:</b> <span id="key-display">…</span></div>
+    <p class="note">The key is born in the browser, before the payment exists.
+    Sending again — retry, double-click, network hiccup — reuses the
+    <em>same</em> key, so the system recognises the same intention and
+    replays the first answer instead of moving money twice.
+    Attempts with this key so far: <b id="attempts">0</b></p>
+
+    <button class="primary" type="submit">Send payment</button>
+    <button class="ghost" type="submit">Send again — same key (retry)</button>
+    <button class="ghost" type="button" onclick="newIntention()">
+      New payment intention (new key)</button>
+  </form>
+  <div id="result"></div>
+</div>
+
+<script>
+  let attempts = 0;
+  function newIntention() {
+    // One UUID per payment intention, generated client-side.
+    const key = crypto.randomUUID();
+    document.getElementById('idempotency-key').value = key;
+    document.getElementById('key-display').textContent = key;
+    attempts = 0;
+    document.getElementById('attempts').textContent = attempts;
+    document.getElementById('result').innerHTML = '';
+  }
+  document.getElementById('pay-form')
+    .addEventListener('htmx:afterRequest', function () {
+      attempts += 1;
+      document.getElementById('attempts').textContent = attempts;
+      // Deliberately NOT regenerating the key: a retry must reuse it.
+    });
+  newIntention();
+</script>
+{% endblock %}

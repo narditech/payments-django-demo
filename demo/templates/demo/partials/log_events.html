@@ -1,0 +1,14 @@
+{% for event in events %}
+<div class="event {{ event.kind }}">
+  <span class="dot"></span>
+  <time>{{ event.time }}</time>
+  <div>
+    <div>{{ event.title }}</div>
+    {% if event.detail %}<div class="detail">{{ event.detail }}</div>{% endif %}
+  </div>
+</div>
+{% empty %}
+<p class="note">Nothing yet. Create the demo accounts on the
+<a href="/">bank screen</a> or send a payment from
+<a href="/alice/">Alice</a> — it will appear here within a second.</p>
+{% endfor %}

@@ -1,0 +1,25 @@
+<table>
+  <tr><th>Account</th><th class="amount">Balance</th></tr>
+  {% for row in accounts %}
+  <tr>
+    <td><a href="/{{ row.account_id }}/">{{ row.account_id }}</a></td>
+    <td class="amount">
+      {% if row.exists %}{{ row.balance }} <small>{{ row.currency }}</small>
+      {% else %}<em>not created yet</em>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  {% if total %}
+  <tr class="total"><td>Total in the system</td>
+      <td class="amount">{{ total }} <small>USD</small></td></tr>
+  {% endif %}
+</table>
+{% if seed_results %}
+<p class="note">
+  {% for name, status, body in seed_results %}
+    {{ name }}: HTTP {{ status }} — {{ body }}<br>
+  {% endfor %}
+</p>
+{% endif %}
+<p class="note">The total never changes: money only moves between accounts
+(double-entry). It is never created or destroyed by a payment.</p>

@@ -1,0 +1,33 @@
+{% extends "demo/base.html" %}
+{% block title %}Tests{% endblock %}
+{% block content %}
+<h1>Tests</h1>
+<p class="sub">The 13 failure scenarios the payments-grpc-lab suite proves —
+9 test functions, one parametrized over 4 invalid amounts. No Docker
+needed: moto + fakeredis + a real in-process gRPC server.</p>
+
+{% if repo_found %}
+<div class="card">
+  <p style="margin-top:0">Repo found at <code>{{ repo_path }}</code>.</p>
+  <form hx-post="/tests/run/" hx-target="#test-results" hx-swap="innerHTML"
+        hx-disabled-elt="find button">
+    {% csrf_token %}
+    <button class="primary" type="submit">▶ Run the test suite (pytest -v)</button>
+    <span class="htmx-indicator note">running…</span>
+  </form>
+</div>
+{% else %}
+<div class="card">
+  <p style="margin-top:0">Repo not found at <code>{{ repo_path }}</code>.
+  Run the suite in a terminal instead:</p>
+  <pre class="raw">cd C:\Users\nardi\Desktop\narditech\payments-grpc-lab
+make test</pre>
+  <p class="note">Or set <code>PAYMENTS_REPO_PATH</code> to the repo folder
+  before starting Django, and this screen gains a run button.</p>
+</div>
+{% endif %}
+
+<div id="test-results">
+  {% include "demo/partials/test_results.html" %}
+</div>
+{% endblock %}

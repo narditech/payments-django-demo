@@ -1,0 +1,8 @@
+{% if account %}
+  <div class="balance">{{ account.balance }} <small>{{ account.currency }}</small></div>
+{% else %}
+  <div class="balance">—</div>
+  <p class="note">Account not created yet, or the payments API is not
+  reachable on port 8080. Create the demo accounts from the
+  <a href="/">bank screen</a>.</p>
+{% endif %}

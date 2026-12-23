@@ -1,0 +1,20 @@
+{% if error %}<div class="result error">{{ error }}</div>{% endif %}
+<div class="grid">
+{% for s in scenarios %}
+  <div class="tcard">
+    <h3>{{ s.title }}
+      {% for name, status in results.items %}{% if name == s.test %}
+        {% if status == "PASSED" %}<span class="badge ok">PASSED</span>
+        {% else %}<span class="badge warn">{{ status }}</span>{% endif %}
+      {% endif %}{% endfor %}
+    </h3>
+    <code>{{ s.test }}</code>
+    <p>{{ s.scenario }}</p>
+    <p class="expected"><b>Expected:</b> {{ s.expected }}</p>
+  </div>
+{% endfor %}
+</div>
+{% if raw_tail %}
+<h2>pytest output (tail)</h2>
+<pre class="raw">{{ raw_tail }}</pre>
+{% endif %}

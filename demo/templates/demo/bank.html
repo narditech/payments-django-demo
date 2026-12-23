@@ -1,0 +1,21 @@
+{% extends "demo/base.html" %}
+{% block title %}Bank{% endblock %}
+{% block content %}
+<h1>🏦 Bank</h1>
+<p class="sub">Admin overview — every account, live from the ledger.</p>
+
+<div class="card" id="bank-balances"
+     hx-get="/partials/bank-balances/" hx-trigger="every 2s" hx-swap="innerHTML">
+  {% include "demo/partials/bank_balances.html" %}
+</div>
+
+<form hx-post="/seed/" hx-target="#bank-balances" hx-swap="innerHTML">
+  {% csrf_token %}
+  <button class="ghost" type="submit">Create demo accounts (alice 100.00 · bob 0.00)</button>
+</form>
+
+<p class="note">Open <a href="/alice/">Alice</a> and <a href="/bob/">Bob</a> in
+two more windows, side by side with this one. Send a payment from Alice and
+watch all three screens agree — then send the <em>same</em> payment again and
+watch nothing move.</p>
+{% endblock %}

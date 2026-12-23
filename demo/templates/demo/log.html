@@ -1,0 +1,21 @@
+{% extends "demo/base.html" %}
+{% block title %}Ops/Log{% endblock %}
+{% block content %}
+<h1>Ops/Log</h1>
+<p class="sub">Behind the scenes, live — every action in the demo lands here
+with a timestamp. Newest first.</p>
+
+<form hx-post="/log/clear/" hx-target="#log-events" hx-swap="innerHTML">
+  {% csrf_token %}
+  <button class="ghost" type="submit">Clear log</button>
+</form>
+
+<div class="card" id="log-events"
+     hx-get="/partials/log-events/" hx-trigger="every 1s" hx-swap="innerHTML">
+  {% include "demo/partials/log_events.html" %}
+</div>
+
+<p class="note">Narrate from here: account created → payment sent with its
+key → COMMITTED → replay detected. The key you see in the “payment sent”
+event is the same one shown on Alice's screen.</p>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% if status == 201 and not replayed %}
+<div class="result committed">
+  <span class="badge ok">COMMITTED</span>
+  <b>{{ amount }} USD</b> moved from {{ from_account }} to {{ to_account }} —
+  exactly once.<br>
+  payment_id: <code>{{ body.payment_id }}</code><br>
+  {{ from_account }} balance after: <b>{{ body.from_balance }}</b><br>
+  <span class="note">Now press “Send again — same key” and watch what happens.</span>
+</div>
+{% elif status == 201 and replayed %}
+<div class="result replayed">
+  <span class="badge warn">IDEMPOTENT-REPLAYED: true</span>
+  Same key, same payment — the API replayed the original response and
+  <b>no money moved this time</b>.<br>
+  payment_id: <code>{{ body.payment_id }}</code> (identical to the first send)<br>
+  {{ from_account }} balance: <b>{{ body.from_balance }}</b> (unchanged)
+</div>
+{% else %}
+<div class="result error">
+  <span class="badge warn">HTTP {{ status }}</span>
+  Payment not executed: <code>{{ body }}</code><br>
+  <span class="note">Key used: <code>{{ key }}</code>. Same key with a
+  different amount is rejected (422) — that is key reuse, not a retry.
+  Start a new intention for a new payment.</span>
+</div>
+{% endif %}
